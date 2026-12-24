@@ -1,0 +1,65 @@
+<% layout('layouts/main') %>
+<h3 class="fw-bold mb-4">Reports & Analytics</h3>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="sd-card p-3">
+      <div class="text-muted small">SLA Compliance</div>
+      <div class="sd-stat-value text-success"><%= metrics.slaCompliancePercent %>%</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="sd-card p-3">
+      <div class="text-muted small">Avg First Response</div>
+      <div class="sd-stat-value text-primary"><%= metrics.avgFirstResponseMinutes %>m</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="sd-card p-3">
+      <div class="text-muted small">Avg Resolution Time</div>
+      <div class="sd-stat-value text-info"><%= metrics.avgResolutionMinutes %>m</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="sd-card p-3">
+      <div class="text-muted small">Satisfaction (Reopened %)</div>
+      <div class="sd-stat-value"><%= feedbackSummary.avgRating %>/5 <span class="fs-6 text-muted">(<%= metrics.reopenedPercent %>%)</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-md-4">
+    <div class="sd-card p-3">
+      <h6 class="fw-bold mb-3">By Status</h6>
+      <table class="table table-sm mb-0">
+        <% groupings.byStatus.forEach(s => { %>
+          <tr><td><%= s.status %></td><td class="text-end fw-semibold"><%= s.count %></td></tr>
+        <% }) %>
+      </table>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="sd-card p-3">
+      <h6 class="fw-bold mb-3">By Priority</h6>
+      <table class="table table-sm mb-0">
+        <% groupings.byPriority.forEach(p => { %>
+          <tr><td><%= p.priority %></td><td class="text-end fw-semibold"><%= p.count %></td></tr>
+        <% }) %>
+      </table>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="sd-card p-3">
+      <h6 class="fw-bold mb-3">Agent Performance</h6>
+      <table class="table table-sm mb-0">
+        <thead><tr><th>Agent</th><th>Active</th><th>Resolved</th></tr></thead>
+        <tbody>
+          <% workload.forEach(w => { %>
+            <tr><td><%= w.name %></td><td><%= w.activeCount %></td><td><%= w.resolvedCount %></td></tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

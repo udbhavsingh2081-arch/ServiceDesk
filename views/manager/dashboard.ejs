@@ -1,0 +1,93 @@
+<% layout('layouts/main') %>
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h3 class="fw-bold mb-0">Manager Dashboard</h3>
+    <p class="text-muted small mb-0">Department queue, SLA compliance, agent workload, and escalations.</p>
+  </div>
+  <a href="/admin/reports" class="btn btn-outline-primary"><i class="bi bi-bar-chart me-1"></i>Department Reports</a>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-2">
+    <div class="sd-card p-3">
+      <div class="text-muted small">Total</div>
+      <div class="sd-stat-value text-primary"><%= metrics.totalRequests %></div>
+    </div>
+  </div>
+  <div class="col-md-2">
+    <div class="sd-card p-3">
+      <div class="text-muted small">Open</div>
+      <div class="sd-stat-value text-warning"><%= metrics.openRequests %></div>
+    </div>
+  </div>
+  <div class="col-md-2">
+    <div class="sd-card p-3">
+      <div class="text-muted small">In Progress</div>
+      <div class="sd-stat-value text-info"><%= metrics.inProgressRequests %></div>
+    </div>
+  </div>
+  <div class="col-md-2">
+    <div class="sd-card p-3">
+      <div class="text-muted small">Resolved</div>
+      <div class="sd-stat-value text-success"><%= metrics.resolvedRequests %></div>
+    </div>
+  </div>
+  <div class="col-md-2">
+    <div class="sd-card p-3">
+      <div class="text-muted small">Overdue</div>
+      <div class="sd-stat-value text-danger"><%= metrics.overdueRequests %></div>
+    </div>
+  </div>
+  <div class="col-md-2">
+    <div class="sd-card p-3">
+      <div class="text-muted small">SLA Compliance</div>
+      <div class="sd-stat-value text-primary"><%= metrics.slaCompliancePercent %>%</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="sd-card p-3">
+      <h5 class="fw-semibold mb-3">Agent Workload</h5>
+      <table class="table table-sm align-middle mb-0">
+        <thead class="table-light">
+          <tr><th>Agent</th><th>Active</th><th>Resolved</th></tr>
+        </thead>
+        <tbody>
+          <% if (workload.length === 0) { %>
+            <tr><td colspan="3" class="text-muted text-center py-3">No active agents in this department.</td></tr>
+          <% } %>
+          <% workload.forEach(w => { %>
+            <tr>
+              <td><%= w.name %></td>
+              <td><span class="badge bg-primary"><%= w.activeCount %></span></td>
+              <td><span class="badge bg-success"><%= w.resolvedCount %></span></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="sd-card p-3">
+      <h5 class="fw-semibold mb-3">Overdue Requests</h5>
+      <% if (overdueRequests.length === 0) { %>
+        <p class="text-muted small mb-0">No overdue requests right now.</p>
+      <% } else { %>
+        <ul class="list-group list-group-flush">
+          <% overdueRequests.forEach(r => { %>
+            <li class="list-group-item px-0 d-flex justify-content-between">
+              <div>
+                <a href="/requests/<%= r.id %>" class="fw-semibold text-danger"><%= r.ticketNumber %></a>
+                <span class="small ms-2"><%= r.subject %></span>
+              </div>
+              <span class="small text-muted"><%= r.assignedAgent ? r.assignedAgent.name : 'Unassigned' %></span>
+            </li>
+          <% }) %>
+        </ul>
+      <% } %>
+    </div>
+  </div>
+</div>

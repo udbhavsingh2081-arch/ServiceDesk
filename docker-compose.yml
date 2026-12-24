@@ -1,0 +1,44 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: servicedesk_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-servicedesk_root_pw}
+      MYSQL_DATABASE: ${DB_NAME:-servicedesk_db}
+    ports:
+      - "3306:3306"
+    volumes:
+      - servicedesk_mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    container_name: servicedesk_app
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      APP_TIMEZONE: ${APP_TIMEZONE:-Asia/Kolkata}
+      SESSION_SECRET: ${SESSION_SECRET:-change_this_in_production}
+      COOKIE_SECURE: "false"
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_NAME: ${DB_NAME:-servicedesk_db}
+      DB_USER: root
+      DB_PASSWORD: ${DB_PASSWORD:-servicedesk_root_pw}
+    ports:
+      - "3000:3000"
+    volumes:
+      - servicedesk_uploads:/app/uploads
+
+volumes:
+  servicedesk_mysql_data:
+  servicedesk_uploads:

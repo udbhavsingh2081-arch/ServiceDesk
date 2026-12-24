@@ -1,0 +1,44 @@
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm px-3">
+  <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="<%= currentUser ? '/dashboard' : '/auth/login' %>">
+    <i class="bi bi-headset"></i>
+    <span>ServiceDesk</span>
+  </a>
+
+  <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#topNav">
+    <span class="navbar-toggler-icon"></span>
+  </button>
+
+  <div class="collapse navbar-collapse" id="topNav">
+    <ul class="navbar-nav ms-auto align-items-lg-center gap-2">
+      <% if (currentUser) { %>
+        <li class="nav-item">
+          <a class="nav-link text-white position-relative" href="/notifications">
+            <i class="bi bi-bell"></i>
+            <% if (typeof unreadNotifications !== 'undefined' && unreadNotifications > 0) { %>
+              <span class="badge rounded-pill bg-danger"><%= unreadNotifications %></span>
+            <% } %>
+          </a>
+        </li>
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle text-white" href="#" data-bs-toggle="dropdown">
+            <i class="bi bi-person-circle me-1"></i>
+            <%= currentUser.name %> (<span class="text-uppercase small"><%= currentUser.role %></span>)
+          </a>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li><a class="dropdown-item" href="/auth/profile">My Profile</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li>
+              <form action="/auth/logout" method="POST" class="px-3">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <button type="submit" class="btn btn-sm btn-outline-danger w-100">Sign Out</button>
+              </form>
+            </li>
+          </ul>
+        </li>
+      <% } else { %>
+        <li class="nav-item"><a class="nav-link text-white" href="/auth/login">Sign In</a></li>
+        <li class="nav-item"><a class="nav-link text-white" href="/auth/register">Register</a></li>
+      <% } %>
+    </ul>
+  </div>
+</nav>

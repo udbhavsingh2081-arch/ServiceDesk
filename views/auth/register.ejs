@@ -1,0 +1,48 @@
+<% layout('layouts/main') %>
+<div class="row justify-content-center mt-3">
+  <div class="col-md-6">
+    <div class="sd-card p-4">
+      <h3 class="fw-bold mb-1">Employee Registration</h3>
+      <p class="text-muted small mb-4">Register to submit and track IT, HR, and Facilities requests.</p>
+
+      <form action="/auth/register" method="POST">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label">Full Name *</label>
+            <input type="text" name="name" class="form-control" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Email Address *</label>
+            <input type="email" name="email" class="form-control" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Password (min 8 chars) *</label>
+            <input type="password" name="password" class="form-control" minlength="8" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Confirm Password *</label>
+            <input type="password" name="confirmPassword" class="form-control" minlength="8" required>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Employee Code</label>
+            <input type="text" name="employeeCode" class="form-control" placeholder="EMP-1001">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Phone</label>
+            <input type="text" name="phone" class="form-control">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Designation</label>
+            <input type="text" name="designation" class="form-control">
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary w-100 mt-4">Register</button>
+      </form>
+
+      <div class="text-center mt-3 small">
+        Already have an account? <a href="/auth/login">Sign in</a>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,77 @@
+<% layout('layouts/main') %>
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h3 class="fw-bold mb-0">Employee Dashboard</h3>
+    <p class="text-muted small mb-0">Track your submitted service requests and SLA deadlines.</p>
+  </div>
+  <a href="/requests/new" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>New Request</a>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="sd-card p-3">
+      <div class="text-muted small">Total Requests</div>
+      <div class="sd-stat-value text-primary"><%= metrics.totalRequests %></div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="sd-card p-3">
+      <div class="text-muted small">Open / Pending</div>
+      <div class="sd-stat-value text-warning"><%= metrics.openRequests %></div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="sd-card p-3">
+      <div class="text-muted small">In Progress</div>
+      <div class="sd-stat-value text-info"><%= metrics.inProgressRequests %></div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="sd-card p-3">
+      <div class="text-muted small">Resolved / Overdue</div>
+      <div class="sd-stat-value">
+        <span class="text-success"><%= metrics.resolvedRequests %></span>
+        <span class="text-muted fs-6">/</span>
+        <span class="text-danger fs-5"><%= metrics.overdueRequests %></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="sd-card p-3">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h5 class="fw-semibold mb-0">Recently Updated Requests</h5>
+    <a href="/requests" class="btn btn-sm btn-outline-primary">View All</a>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Ticket</th>
+          <th>Subject</th>
+          <th>Department</th>
+          <th>Priority</th>
+          <th>Status</th>
+          <th>SLA Countdown</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (recentRequests.length === 0) { %>
+          <tr><td colspan="6" class="text-center text-muted py-4">No requests yet. Click "New Request" to create one.</td></tr>
+        <% } %>
+        <% recentRequests.forEach(r => { %>
+          <tr>
+            <td><a href="/requests/<%= r.id %>" class="fw-semibold text-decoration-none"><%= r.ticketNumber %></a></td>
+            <td><%= r.subject %></td>
+            <td><%= r.department ? r.department.name : '-' %></td>
+            <td><span class="badge bg-<%= priorityColor(r.priority) %>"><%= r.priority %></span></td>
+            <td><span class="badge bg-<%= statusColor(r.status) %>"><%= r.status %></span></td>
+            <td class="small <%= r.remaining.isOverdue ? 'text-danger fw-semibold' : 'text-muted' %>">
+              <%= ['RESOLVED', 'CLOSED', 'CANCELLED'].includes(r.status) ? r.resolutionSlaStatus : r.remaining.formatted %>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>

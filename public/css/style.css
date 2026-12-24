@@ -1,0 +1,55 @@
+:root {
+  --sd-primary: #1d4ed8;
+  --sd-bg: #f3f5f9;
+  --sd-sidebar-width: 245px;
+}
+
+body {
+  background-color: var(--sd-bg);
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  color: #1e293b;
+}
+
+.sd-sidebar {
+  width: var(--sd-sidebar-width);
+  min-height: calc(100vh - 56px);
+  background: #ffffff;
+  border-right: 1px solid #e2e8f0;
+}
+
+.sd-sidebar .nav-link {
+  color: #475569;
+  font-weight: 500;
+  border-radius: 0.5rem;
+  padding: 0.55rem 0.85rem;
+  margin-bottom: 0.2rem;
+}
+
+.sd-sidebar .nav-link:hover,
+.sd-sidebar .nav-link.active {
+  background-color: #eff6ff;
+  color: var(--sd-primary);
+}
+
+.sd-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.75rem;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.sd-stat-value {
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.sd-internal-note {
+  background-color: #fffbeb;
+  border-left: 4px solid #f59e0b;
+}
+
+.sd-public-comment {
+  background-color: #f8fafc;
+  border-left: 4px solid #3b82f6;
+}

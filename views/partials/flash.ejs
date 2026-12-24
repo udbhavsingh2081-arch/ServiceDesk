@@ -1,0 +1,17 @@
+<% if (typeof flashSuccess !== 'undefined' && flashSuccess.length) { %>
+  <% flashSuccess.forEach(msg => { %>
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+      <%= msg %>
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+  <% }) %>
+<% } %>
+
+<% if (typeof flashError !== 'undefined' && flashError.length) { %>
+  <% flashError.forEach(msg => { %>
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+      <%= msg %>
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+  <% }) %>
+<% } %>

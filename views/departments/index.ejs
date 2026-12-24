@@ -1,0 +1,56 @@
+<% layout('layouts/main') %>
+<h3 class="fw-bold mb-3">Departments</h3>
+<div class="row g-4">
+  <div class="col-md-4">
+    <div class="sd-card p-3">
+      <h5 class="fw-semibold mb-3">Add Department</h5>
+      <form action="/admin/departments" method="POST">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div class="mb-2">
+          <label class="form-label small">Name *</label>
+          <input type="text" name="name" class="form-control form-control-sm" required>
+        </div>
+        <div class="mb-2">
+          <label class="form-label small">Description</label>
+          <textarea name="description" class="form-control form-control-sm" rows="2"></textarea>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small">Manager</label>
+          <select name="managerId" class="form-select form-select-sm">
+            <option value="">Unassigned</option>
+            <% managers.forEach(m => { %>
+              <option value="<%= m.id %>"><%= m.name %></option>
+            <% }) %>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm w-100">Create Department</button>
+      </form>
+    </div>
+  </div>
+  <div class="col-md-8">
+    <div class="sd-card p-3">
+      <table class="table table-sm align-middle mb-0">
+        <thead class="table-light"><tr><th>Name</th><th>Manager</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody>
+          <% departments.forEach(d => { %>
+            <tr>
+              <td><strong><%= d.name %></strong><div class="small text-muted"><%= d.description || '' %></div></td>
+              <td class="small"><%= d.manager ? d.manager.name : '-' %></td>
+              <td><span class="badge bg-<%= d.isActive ? 'success' : 'danger' %>"><%= d.isActive ? 'Active' : 'Inactive' %></span></td>
+              <td>
+                <form action="/admin/departments/<%= d.id %>" method="POST" class="d-inline">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                  <input type="hidden" name="name" value="<%= d.name %>">
+                  <input type="hidden" name="isActive" value="<%= d.isActive ? 'false' : 'true' %>">
+                  <button type="submit" class="btn btn-sm btn-outline-secondary py-0 px-2">
+                    <%= d.isActive ? 'Deactivate' : 'Activate' %>
+                  </button>
+                </form>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

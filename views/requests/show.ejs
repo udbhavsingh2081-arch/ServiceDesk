@@ -1,0 +1,213 @@
+<% layout('layouts/main') %>
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <span class="text-muted small">Ticket</span>
+    <h3 class="fw-bold mb-0"><%= request.ticketNumber %> &mdash; <%= request.subject %></h3>
+  </div>
+  <div class="d-flex gap-2">
+    <span class="badge bg-<%= priorityColor(request.priority) %> fs-6"><%= request.priority %></span>
+    <span class="badge bg-<%= statusColor(request.status) %> fs-6"><%= request.status %></span>
+    <% if (request.isEscalated) { %>
+      <span class="badge bg-danger fs-6">ESCALATED L<%= request.escalationLevel %></span>
+    <% } %>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="sd-card p-4 mb-4">
+      <h6 class="text-uppercase text-muted small fw-bold">Description</h6>
+      <p class="mb-3" style="white-space: pre-wrap;"><%= request.description %></p>
+
+      <% if (request.resolutionNotes) { %>
+        <div class="alert alert-success mb-3">
+          <strong>Resolution Notes:</strong> <%= request.resolutionNotes %>
+        </div>
+      <% } %>
+
+      <% if (request.attachments && request.attachments.length > 0) { %>
+        <h6 class="text-uppercase text-muted small fw-bold mt-3">Attachments</h6>
+        <ul class="list-unstyled mb-0">
+          <% request.attachments.forEach(att => { %>
+            <li class="mb-1">
+              <a href="/requests/attachments/<%= att.id %>" class="text-decoration-none">
+                <i class="bi bi-paperclip me-1"></i><%= att.originalFileName %> (<%= Math.ceil(att.fileSize / 1024) %> KB)
+              </a>
+            </li>
+          <% }) %>
+        </ul>
+      <% } %>
+    </div>
+
+    <!-- Comments -->
+    <div class="sd-card p-4 mb-4">
+      <h5 class="fw-semibold mb-3">Conversation</h5>
+      <% if (comments.length === 0) { %>
+        <p class="text-muted small">No comments yet.</p>
+      <% } %>
+      <% comments.forEach(c => { %>
+        <div class="p-3 rounded mb-2 <%= c.isInternal ? 'sd-internal-note' : 'sd-public-comment' %>">
+          <div class="d-flex justify-content-between small mb-1">
+            <strong>
+              <%= c.author ? c.author.name : 'User' %>
+              <span class="text-muted text-uppercase">(<%= c.author ? c.author.role : '' %>)</span>
+              <% if (c.isInternal) { %><span class="badge bg-warning text-dark ms-1">Internal Note</span><% } %>
+            </strong>
+            <span class="text-muted"><%= new Date(c.createdAt).toLocaleString() %></span>
+          </div>
+          <div style="white-space: pre-wrap;"><%= c.message %></div>
+        </div>
+      <% }) %>
+
+      <% if (!['CLOSED', 'CANCELLED'].includes(request.status)) { %>
+        <form action="/requests/<%= request.id %>/comments" method="POST" class="mt-3">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <div class="mb-2">
+            <textarea name="message" class="form-control" rows="3" required placeholder="Write a comment..."></textarea>
+          </div>
+          <div class="d-flex justify-content-between align-items-center">
+            <% if (currentUser.role !== 'employee') { %>
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="isInternal" id="isInternalCheck">
+                <label class="form-check-label small" for="isInternalCheck">Internal Note (hidden from employee)</label>
+              </div>
+            <% } else { %>
+              <span></span>
+            <% } %>
+            <button type="submit" class="btn btn-primary btn-sm">Post Comment</button>
+          </div>
+        </form>
+      <% } %>
+    </div>
+
+    <!-- Feedback -->
+    <% if (['RESOLVED', 'CLOSED'].includes(request.status)) { %>
+      <div class="sd-card p-4 mb-4">
+        <h5 class="fw-semibold mb-3">Employee Feedback</h5>
+        <% if (request.feedback) { %>
+          <div>Rating: <strong><%= request.feedback.rating %> / 5</strong></div>
+          <p class="text-muted mb-0"><%= request.feedback.comments || 'No additional comments.' %></p>
+        <% } else if (currentUser.role === 'employee' && Number(request.employeeId) === Number(currentUser.id)) { %>
+          <form action="/requests/<%= request.id %>/feedback" method="POST">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <div class="row g-2">
+              <div class="col-md-4">
+                <label class="form-label small">Rating (1-5)</label>
+                <select name="rating" class="form-select" required>
+                  <option value="5">5 - Excellent</option>
+                  <option value="4">4 - Good</option>
+                  <option value="3">3 - Average</option>
+                  <option value="2">2 - Poor</option>
+                  <option value="1">1 - Very Poor</option>
+                </select>
+              </div>
+              <div class="col-md-8">
+                <label class="form-label small">Comments</label>
+                <input type="text" name="comments" class="form-control" placeholder="Optional feedback">
+              </div>
+            </div>
+            <button type="submit" class="btn btn-success btn-sm mt-3">Submit Feedback</button>
+          </form>
+        <% } else { %>
+          <p class="text-muted small mb-0">No feedback submitted yet.</p>
+        <% } %>
+      </div>
+    <% } %>
+
+    <!-- Request History -->
+    <div class="sd-card p-4">
+      <h5 class="fw-semibold mb-3">Request History</h5>
+      <ul class="list-group list-group-flush">
+        <% request.history.forEach(h => { %>
+          <li class="list-group-item px-0 small">
+            <div class="d-flex justify-content-between">
+              <strong><%= h.changeReason %></strong>
+              <span class="text-muted"><%= new Date(h.createdAt).toLocaleString() %></span>
+            </div>
+            <div class="text-muted">By: <%= h.actor ? h.actor.name : 'System' %></div>
+          </li>
+        <% }) %>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Right Sidebar: Details & Actions -->
+  <div class="col-lg-4">
+    <div class="sd-card p-3 mb-3">
+      <h6 class="fw-bold mb-3">Request Metadata</h6>
+      <dl class="row small mb-0">
+        <dt class="col-5 text-muted">Employee</dt>
+        <dd class="col-7"><%= request.employee ? request.employee.name : '-' %></dd>
+        <dt class="col-5 text-muted">Department</dt>
+        <dd class="col-7"><%= request.department ? request.department.name : '-' %></dd>
+        <dt class="col-5 text-muted">Category</dt>
+        <dd class="col-7"><%= request.category ? request.category.name : '-' %></dd>
+        <dt class="col-5 text-muted">Assigned Agent</dt>
+        <dd class="col-7"><%= request.assignedAgent ? request.assignedAgent.name : 'Unassigned' %></dd>
+        <dt class="col-5 text-muted">Created</dt>
+        <dd class="col-7"><%= new Date(request.createdAt).toLocaleString() %></dd>
+      </dl>
+    </div>
+
+    <div class="sd-card p-3 mb-3">
+      <h6 class="fw-bold mb-2">SLA Tracking</h6>
+      <div class="small mb-1">Response SLA: <strong><%= request.responseSlaStatus %></strong></div>
+      <div class="small mb-1">Resolution SLA: <strong><%= request.resolutionSlaStatus %></strong></div>
+      <div class="small <%= slaRemaining.isOverdue ? 'text-danger fw-bold' : 'text-muted' %>">
+        <%= slaRemaining.formatted %>
+      </div>
+    </div>
+
+    <% if (['manager', 'admin'].includes(currentUser.role) && !['RESOLVED','CLOSED','CANCELLED'].includes(request.status)) { %>
+      <div class="sd-card p-3 mb-3">
+        <h6 class="fw-bold mb-2">Assign Agent</h6>
+        <form action="/requests/<%= request.id %>/assign" method="POST">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <select name="agentId" class="form-select form-select-sm mb-2" required>
+            <option value="">Select Agent</option>
+            <% deptAgents.forEach(a => { %>
+              <option value="<%= a.id %>" <%= Number(request.assignedAgentId) === Number(a.id) ? 'selected' : '' %>><%= a.name %></option>
+            <% }) %>
+          </select>
+          <button type="submit" class="btn btn-sm btn-primary w-100">Assign</button>
+        </form>
+      </div>
+    <% } else if (currentUser.role === 'agent' && !request.assignedAgentId) { %>
+      <div class="sd-card p-3 mb-3">
+        <form action="/requests/<%= request.id %>/assign" method="POST">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <button type="submit" class="btn btn-sm btn-primary w-100">Accept / Claim Request</button>
+        </form>
+      </div>
+    <% } %>
+
+    <% if (validNextStatuses.length > 0) { %>
+      <div class="sd-card p-3 mb-3">
+        <h6 class="fw-bold mb-2">Update Status</h6>
+        <form action="/requests/<%= request.id %>/status" method="POST">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <select name="status" class="form-select form-select-sm mb-2" required>
+            <% validNextStatuses.forEach(st => { %>
+              <% if (currentUser.role !== 'employee' || ['CLOSED','REOPENED','CANCELLED'].includes(st)) { %>
+                <option value="<%= st %>"><%= st %></option>
+              <% } %>
+            <% }) %>
+          </select>
+          <textarea name="resolutionNotes" class="form-control form-control-sm mb-2" rows="2" placeholder="Resolution / status notes (optional)"></textarea>
+          <button type="submit" class="btn btn-sm btn-outline-primary w-100">Update Status</button>
+        </form>
+      </div>
+    <% } %>
+
+    <% if (['manager', 'admin'].includes(currentUser.role) && !['RESOLVED','CLOSED','CANCELLED'].includes(request.status)) { %>
+      <div class="sd-card p-3">
+        <h6 class="fw-bold mb-2 text-danger">Escalate Request</h6>
+        <form action="/requests/<%= request.id %>/escalate" method="POST">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <input type="text" name="reason" class="form-control form-control-sm mb-2" required placeholder="Escalation reason">
+          <button type="submit" class="btn btn-sm btn-outline-danger w-100">Escalate Now</button>
+        </form>
+      </div>
+    <% } %>
+  </div>
+</div>

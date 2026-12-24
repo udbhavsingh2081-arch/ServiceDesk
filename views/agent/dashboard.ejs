@@ -1,0 +1,95 @@
+<% layout('layouts/main') %>
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h3 class="fw-bold mb-0">Agent Workspace</h3>
+    <p class="text-muted small mb-0">Your assigned requests and available department queue.</p>
+  </div>
+  <a href="/requests" class="btn btn-outline-primary">All Department Requests</a>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="sd-card p-3">
+      <div class="text-muted small">Assigned Total</div>
+      <div class="sd-stat-value text-primary"><%= metrics.totalRequests %></div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="sd-card p-3">
+      <div class="text-muted small">In Progress</div>
+      <div class="sd-stat-value text-info"><%= metrics.inProgressRequests %></div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="sd-card p-3">
+      <div class="text-muted small">Resolved</div>
+      <div class="sd-stat-value text-success"><%= metrics.resolvedRequests %></div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="sd-card p-3">
+      <div class="text-muted small">Overdue</div>
+      <div class="sd-stat-value text-danger"><%= metrics.overdueRequests %></div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="sd-card p-3">
+      <h5 class="fw-semibold mb-3">My Active Assigned Requests</h5>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Ticket</th>
+              <th>Subject</th>
+              <th>Priority</th>
+              <th>Status</th>
+              <th>SLA</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (assignedRequests.length === 0) { %>
+              <tr><td colspan="5" class="text-center text-muted py-3">No active assigned requests.</td></tr>
+            <% } %>
+            <% assignedRequests.forEach(r => { %>
+              <tr>
+                <td><a href="/requests/<%= r.id %>" class="fw-semibold"><%= r.ticketNumber %></a></td>
+                <td><%= r.subject %></td>
+                <td><span class="badge bg-<%= priorityColor(r.priority) %>"><%= r.priority %></span></td>
+                <td><span class="badge bg-<%= statusColor(r.status) %>"><%= r.status %></span></td>
+                <td class="small <%= r.remaining.isOverdue ? 'text-danger fw-semibold' : '' %>"><%= r.remaining.formatted %></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="sd-card p-3">
+      <h5 class="fw-semibold mb-3">Unassigned Department Queue</h5>
+      <% if (queueRequests.length === 0) { %>
+        <p class="text-muted small mb-0">No unassigned tickets in your department queue.</p>
+      <% } else { %>
+        <div class="list-group list-group-flush">
+          <% queueRequests.forEach(r => { %>
+            <div class="list-group-item px-0 d-flex justify-content-between align-items-center">
+              <div>
+                <a href="/requests/<%= r.id %>" class="fw-semibold text-decoration-none"><%= r.ticketNumber %></a>
+                <div class="small"><%= r.subject %></div>
+                <span class="badge bg-<%= priorityColor(r.priority) %>"><%= r.priority %></span>
+              </div>
+              <form action="/requests/<%= r.id %>/assign" method="POST">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <button type="submit" class="btn btn-sm btn-outline-primary">Claim</button>
+              </form>
+            </div>
+          <% }) %>
+        </div>
+      <% } %>
+    </div>
+  </div>
+</div>
