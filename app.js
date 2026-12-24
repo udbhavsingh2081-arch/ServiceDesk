@@ -117,7 +117,7 @@ async function startServer() {
     await sequelize.authenticate();
     console.log('MySQL connection established successfully.');
 
-    if (process.env.NODE_ENV !== 'test' && !process.env.VERCEL) {
+    if (process.env.NODE_ENV !== 'test') {
       startSlaMonitorJob();
     }
 

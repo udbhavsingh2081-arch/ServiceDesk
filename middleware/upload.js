@@ -3,9 +3,7 @@ const path = require('path');
 const crypto = require('crypto');
 const fs = require('fs');
 
-const uploadDir = process.env.VERCEL
-  ? path.resolve('/tmp', 'servicedesk-uploads')
-  : path.resolve(__dirname, '..', 'uploads');
+const uploadDir = path.resolve(__dirname, '..', 'uploads');
 if (!fs.existsSync(uploadDir)) {
   fs.mkdirSync(uploadDir, { recursive: true });
 }

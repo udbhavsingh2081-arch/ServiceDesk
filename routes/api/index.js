@@ -1,5 +1,5 @@
 const express = require('express');
-const rateLimit = require('express-rate-limit');
+const { rateLimit } = require('express-rate-limit');
 const isLoggedIn = require('../../middleware/isLoggedIn');
 const { isEmployee, isAgent, isManager, isAdmin, requireRole } = require('../../middleware/roles');
 const validate = require('../../middleware/validate');
@@ -20,22 +20,8 @@ const {
 const apiAuth = require('../../controllers/api/apiAuthController');
 const apiReq = require('../../controllers/api/apiRequestController');
 const apiAdmin = require('../../controllers/api/apiAdminController');
-const { runSlaCheckCycle } = require('../../jobs/slaMonitorJob');
 
 const router = express.Router();
-
-// Vercel Cron / external scheduler trigger for SLA breach detection
-router.get('/cron/sla', async (req, res, next) => {
-  try {
-    if (process.env.CRON_SECRET && req.headers.authorization !== `Bearer ${process.env.CRON_SECRET}`) {
-      return res.status(401).json({ success: false, message: 'Unauthorized cron trigger' });
-    }
-    await runSlaCheckCycle();
-    return res.json({ success: true, message: 'SLA check cycle completed' });
-  } catch (err) {
-    return next(err);
-  }
-});
 
 const apiAuthLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,

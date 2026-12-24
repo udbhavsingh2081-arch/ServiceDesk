@@ -8,6 +8,7 @@ const {
   Attachment,
   RequestHistory,
   Feedback,
+  SLAPolicy,
 } = require('../models');
 const slaService = require('./slaService');
 const { createNotification, notifyDepartmentManager } = require('./notificationService');
@@ -166,7 +167,7 @@ async function createRequest({ employeeId, departmentId, categoryId, subject, de
 async function transitionStatus({ requestId, actor, newStatus, resolutionNotes = null, reason = null, ipAddress = null }) {
   return sequelize.transaction(async (t) => {
     const request = await ServiceRequest.findByPk(requestId, {
-      include: [{ model: slaService.getApplicablePolicy ? require('../models').SLAPolicy : undefined, as: 'slaPolicy' }].filter((x) => x.model),
+      include: [{ model: SLAPolicy, as: 'slaPolicy' }],
       transaction: t,
       lock: t.LOCK.UPDATE,
     });
